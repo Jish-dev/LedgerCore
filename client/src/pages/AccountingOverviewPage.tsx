@@ -27,6 +27,7 @@ import { useTheme } from '../context/ThemeContext';
 import { tr } from '../utils/i18n';
 import { api, extractErrorMessage } from '../services/api';
 import { formatDate, formatMoney } from '../utils/money';
+import { CURRENCIES } from '../data/currencies';
 
 interface OverviewResponse {
   initialized: boolean;
@@ -239,9 +240,9 @@ export const AccountingOverviewPage: React.FC = () => {
                     onChange={(e) => setBaseCurrency(e.target.value)}
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   >
-                    {(erpContext?.currencies || [{ code: 'USD', name: 'US Dollar' }]).map((c) => (
+                    {CURRENCIES.map((c) => (
                       <option key={c.code} value={c.code}>
-                        {c.code} — {c.name}
+                        {c.code} — {c.name} ({c.symbol})
                       </option>
                     ))}
                   </select>
