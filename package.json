@@ -1,0 +1,14 @@
+{
+  "name": "credence-erp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade ERP with Double-Entry Accounting Engine",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

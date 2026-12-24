@@ -1,0 +1,127 @@
+export type AppLanguage = 'en' | 'ar';
+
+const AR_STRINGS: Record<string, string> = {
+  // Sidebar Sections
+  Accounting: 'المحاسبة',
+  'ERP Operations': 'عمليات النظام',
+  Preferences: 'التفضيلات',
+  Overview: 'نظرة عامة',
+  Notifications: 'الإشعارات',
+
+  // Sidebar Links
+  'Accounting Overview': 'نظرة عامة محاسبية',
+  'Chart of Accounts': 'دليل الحسابات',
+  Journals: 'القيود اليومية',
+  'Manual Journals': 'القيود اليدوية',
+  Periods: 'الفترات المالية',
+  'Financial Reports': 'التقارير المالية',
+  Reconciliation: 'المطابقة البنكية',
+  'Book Settings': 'إعدادات الدفتر',
+  Cutover: 'الأرصدة الافتتاحية',
+  'Sales & Receipts': 'المبيعات والمقبوضات',
+  'Purchases & Bills': 'المشتريات والفواتير',
+  Purchases: 'المشتريات',
+  'Expenses & Assets': 'المصروفات والأصول',
+  Settings: 'الإعدادات',
+
+  // Header & Common
+  'Base Currency': 'العملة الأساسية',
+  Branches: 'الفروع',
+  Light: 'فاتح',
+  Dark: 'داكن',
+  'Sign Out': 'تسجيل الخروج',
+  'How to use': 'طريقة الاستخدام',
+  'Search menu': 'بحث في القائمة',
+  'No matching menu items': 'لا توجد عناصر مطابقة',
+  'Collapse sidebar': 'طي الشريط الجانبي',
+  'Expand sidebar': 'توسيع الشريط الجانبي',
+  'All Branches': 'كل الفروع',
+  'Choose a period': 'اختر الفترة',
+  Today: 'اليوم',
+  'This week': 'هذا الأسبوع',
+  'This month': 'هذا الشهر',
+  'Last 30 days': 'آخر 30 يومًا',
+  'This quarter': 'هذا الربع',
+  Refresh: 'تحديث',
+  'New sale': 'فاتورة جديدة',
+  'All dates': 'جميع التواريخ',
+  'Open Financial Reports': 'عرض التقارير المالية',
+
+  // Overview Management Cards
+  'A management view of your figures, not statutory accounts.': 'عرض إداري لأرقامك، وليس حسابات نظامية.',
+  'Invoice value': 'قيمة الفواتير',
+  'Posted invoices & revenue': 'الفواتير المرحلة والإيرادات',
+  Posted: 'مرحل',
+  'Net sales': 'صافي المبيعات',
+  'Tax excluded, after returns': 'بدون ضريبة، بعد المرتجعات',
+  Orders: 'الطلبات',
+  'Accepted, not yet invoiced': 'مقبولة، لم تفوتر بعد',
+  Collections: 'التحصيلات',
+  'Cash & bank posted balances': 'أرصدة النقد والبنك المرحلة',
+  Liquid: 'سيولة',
+  Returns: 'المرتجعات',
+  "Posted, on the return's own date": 'مرحلة بتاريخ المرتجع',
+  Outstanding: 'المستحقات',
+  'Receivables owed now': 'ذمم مدينة مستحقة الآن',
+  Clear: 'مسدد',
+  'Open AR': 'مفتوح',
+  Expenses: 'المصروفات',
+  'Approved & posted': 'معتمدة ومرحلة',
+  'Gross profit': 'إجمالي الربح',
+  'Revenue less recorded expenses': 'الإيرادات ناقص المصروفات المسجلة',
+  'Cash held by salesmen': 'النقد لدى المندوبين',
+  'Cash on hand balance': 'رصيد النقدية بالصندوق',
+  'Active salesmen': 'المندوبون النشطون',
+  'Field check-ins tracked in ERP': 'تسجيلات الحضور الميدانية',
+  'Pending approvals': 'موافقات معلقة',
+  'Waiting for a decision': 'بانتظار القرار',
+  'All clear': 'لا يوجد',
+  Action: 'إجراء',
+
+  // Collected by method
+  'Collected by method': 'التحصيل حسب الطريقة',
+  'Cash and bank/UPI liquidity breakdown': 'توزيع السيولة بين النقد والبنك/التحويل',
+  Cash: 'نقداً',
+  'Bank / UPI': 'بنك / تحويل',
+
+  // Period cards
+  Snapshot: 'ملخص',
+  Sales: 'المبيعات',
+  'Checked in': 'تسجيل الدخول',
+  'Posted JRN': 'قيود مرحلة',
+  'Draft JRN': 'قيود مسودة',
+
+  // Top highlights
+  'Top account / product': 'أعلى حساب / منتج',
+  'Operating Revenue': 'الإيرادات التشغيلية',
+  'No activity yet': 'لا يوجد نشاط بعد',
+  'Top collector / salesman': 'أعلى قناة تحصيل',
+  'Bank / UPI Channel': 'قناة البنك / التحويل',
+  'Cash Channel': 'القناة النقدية',
+  'No receipts yet': 'لا توجد مقبوضات بعد',
+  'Top receivable / shop': 'أعلى ذمة مدينة',
+  'Accounts Receivable': 'الذمم المدينة',
+  'No open balances': 'لا توجد أرصدة مفتوحة',
+
+  // Charts & Cards
+  'Your Ledger': 'ملخص الدفتر',
+  'Balance Flow': 'تدفق الأرصدة',
+  'Cash & Subledger Composition': 'توزيع النقدية والذمم',
+  'Distribution across Cash, Bank, AR, and AP': 'التوزيع بين النقد والبنك والذمم المدينة والدائنة',
+  'Key Comparisons': 'مقارنات رئيسية',
+  'Balance ratios side by side': 'نسب الأرصدة جنبًا إلى جنب',
+  'Workflow Queues': 'قوائم العمل',
+  'Current operational volume': 'حجم العمليات الحالية',
+  Position: 'المركز',
+  Queues: 'القوائم',
+  'Profitable': 'ربحي',
+  'Monitor': 'مراقبة',
+  'Books Are': 'الدفاتر',
+  'This Period': 'لهذه الفترة',
+  'Balanced': 'متوازنة',
+};
+
+export function tr(lang: AppLanguage, text: string): string {
+  if (lang !== 'ar') return text;
+  return AR_STRINGS[text] || text;
+}
