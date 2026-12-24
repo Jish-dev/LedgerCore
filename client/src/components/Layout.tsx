@@ -556,7 +556,7 @@ export const Layout: React.FC = () => {
               role="group"
               data-tour="theme"
               aria-label="Theme switcher"
-              className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5"
+              className="hidden sm:inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5"
             >
               <button
                 type="button"
