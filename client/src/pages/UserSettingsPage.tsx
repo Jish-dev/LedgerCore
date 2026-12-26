@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Building2,
   Check,
+  Database,
   Download,
   KeyRound,
   LayoutGrid,
@@ -66,6 +67,11 @@ export const UserSettingsPage: React.FC = () => {
   const [resetting, setResetting] = useState(false);
   const [resetMsg, setResetMsg] = useState('');
   const [resetErr, setResetErr] = useState('');
+  const [demoStatus, setDemoStatus] = useState({ isPresent: false, recordCount: 0 });
+  const [demoAction, setDemoAction] = useState<'idle' | 'adding' | 'removing'>('idle');
+  const [demoMsg, setDemoMsg] = useState('');
+  const [demoErr, setDemoErr] = useState('');
+  const [removeDemoOpen, setRemoveDemoOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -75,6 +81,14 @@ export const UserSettingsPage: React.FC = () => {
       setJobTitle(user.jobTitle || '');
     }
   }, [user]);
+
+  useEffect(() => {
+    if (user?.role !== 'ACCOUNTING_ADMIN') return;
+    api
+      .get('/auth/demo-data/status')
+      .then((res) => setDemoStatus(res.data.data))
+      .catch((err) => setDemoErr(extractErrorMessage(err)));
+  }, [user?.role]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,6 +159,39 @@ export const UserSettingsPage: React.FC = () => {
       setResetOpen(false);
     } finally {
       setResetting(false);
+    }
+  };
+
+  const handleAddDemoData = async () => {
+    setDemoAction('adding');
+    setDemoMsg('');
+    setDemoErr('');
+    try {
+      const res = await api.post('/auth/demo-data/add');
+      setDemoMsg(res.data.message || 'Demo data added successfully.');
+      const statusRes = await api.get('/auth/demo-data/status');
+      setDemoStatus(statusRes.data.data);
+    } catch (err) {
+      setDemoErr(extractErrorMessage(err));
+    } finally {
+      setDemoAction('idle');
+    }
+  };
+
+  const handleRemoveDemoData = async () => {
+    setDemoAction('removing');
+    setDemoMsg('');
+    setDemoErr('');
+    try {
+      const res = await api.delete('/auth/demo-data/remove');
+      setRemoveDemoOpen(false);
+      setDemoStatus({ isPresent: false, recordCount: 0 });
+      setDemoMsg(res.data.message || 'Demo data removed successfully.');
+    } catch (err) {
+      setRemoveDemoOpen(false);
+      setDemoErr(extractErrorMessage(err));
+    } finally {
+      setDemoAction('idle');
     }
   };
 
@@ -468,25 +515,76 @@ export const UserSettingsPage: React.FC = () => {
           )}
 
           {user?.role === 'ACCOUNTING_ADMIN' && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <h2 className="text-sm font-bold text-rose-800 flex items-center gap-2">
-                    <Trash2 className="h-4 w-4" /> Reset All Data
-                  </h2>
-                  <p className="mt-1 text-xs text-rose-700">
-                    Permanently removes all ERP records and restores the default seeded data.
-                  </p>
+            <div className="space-y-4">
+              {demoMsg && (
+                <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
+                  {demoMsg}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setResetOpen(true)}
-                  disabled={resetting}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
-                >
-                  <Trash2 className="h-4 w-4" />
-                  {resetting ? 'Resetting...' : 'Reset All Data'}
-                </button>
+              )}
+              {demoErr && (
+                <div className="rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
+                  {demoErr}
+                </div>
+              )}
+
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <h2 className="text-sm font-bold text-indigo-900 flex items-center gap-2">
+                      <Database className="h-4 w-4" /> Demo Data
+                    </h2>
+                    <p className="mt-1 text-xs text-indigo-700">
+                      Add sample customers, suppliers, inventory, journals, invoices, bills, expenses, and assets.
+                    </p>
+                    {demoStatus.isPresent && (
+                      <p className="mt-1 text-xs font-semibold text-indigo-800">
+                        Demo data is present ({demoStatus.recordCount} matching records).
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleAddDemoData}
+                      disabled={demoAction !== 'idle'}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                    >
+                      <Database className="h-4 w-4" />
+                      {demoAction === 'adding' ? 'Adding...' : 'Add Demo Data'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRemoveDemoOpen(true)}
+                      disabled={demoAction !== 'idle'}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Remove Demo Data
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <h2 className="text-sm font-bold text-rose-800 flex items-center gap-2">
+                      <Trash2 className="h-4 w-4" /> Reset All Data
+                    </h2>
+                    <p className="mt-1 text-xs text-rose-700">
+                      Permanently removes all ERP records and restores the default seeded data.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setResetOpen(true)}
+                    disabled={resetting}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    {resetting ? 'Resetting...' : 'Reset All Data'}
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -760,6 +858,16 @@ export const UserSettingsPage: React.FC = () => {
         danger
         onCancel={() => setResetOpen(false)}
         onConfirm={handleResetAllData}
+      />
+
+      <ConfirmDialog
+        open={removeDemoOpen}
+        title="Remove demo data?"
+        message="This removes only demo customers, suppliers, inventory, journals, invoices, bills, expenses, assets, and demo users. Your own real ERP records will be kept."
+        confirmLabel={demoAction === 'removing' ? 'Removing...' : 'Remove Demo Data'}
+        danger
+        onCancel={() => setRemoveDemoOpen(false)}
+        onConfirm={handleRemoveDemoData}
       />
 
       {tab === 'workspace' && (

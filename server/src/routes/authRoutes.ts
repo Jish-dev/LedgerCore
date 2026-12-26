@@ -7,6 +7,18 @@ import { Branch } from '../models/Branch';
 import { Company } from '../models/Company';
 import { Currency } from '../models/Currency';
 import { IUser, IUserPreferences, User } from '../models/User';
+import { JournalEntry } from '../models/JournalEntry';
+import {
+  Customer,
+  CustomerReceipt,
+  ExpenseVoucher,
+  FixedAsset,
+  InventoryItem,
+  PurchaseBill,
+  SalesInvoice,
+  Supplier,
+  SupplierPayment,
+} from '../models/ErpEntities';
 import { ROLE_PERMISSIONS, USER_ROLES } from '../types/accounting';
 import { seedBaseErpData } from '../scripts/seed';
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnauthorizedError } from '../utils/errors';
@@ -272,6 +284,112 @@ router.post('/auth/reset-all-data', requireAuth, async (req: AuthenticatedReques
       success: true,
       message: 'All ERP data has been reset and the default records restored',
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/auth/demo-data/status', requireAuth, async (req: AuthenticatedRequest, res, next) => {
+  try {
+    if (req.user?.role !== 'ACCOUNTING_ADMIN') {
+      throw new ForbiddenError('Only accounting administrators can manage demo data');
+    }
+
+    const companyId = req.user.companyId;
+    const [customerCount, supplierCount, itemCount, invoiceCount, billCount, expenseCount, assetCount, journalCount] =
+      await Promise.all([
+        Customer.countDocuments({ companyId, code: { $in: [
+          'CUST-001', 'CUST-002', 'CUST-003', 'CUST-004', 'CUST-005', 'CUST-006', 'CUST-007',
+        ] } }),
+        Supplier.countDocuments({ companyId, code: { $in: [
+          'SUP-001', 'SUP-002', 'SUP-003', 'SUP-004', 'SUP-005', 'SUP-006', 'SUP-007',
+        ] } }),
+        InventoryItem.countDocuments({ companyId, sku: { $regex: /^SKU-/ } }),
+        SalesInvoice.countDocuments({ companyId, invoiceNumber: { $regex: /^INV-2026-/ } }),
+        PurchaseBill.countDocuments({ companyId, billNumber: { $regex: /^BILL-2026-/ } }),
+        ExpenseVoucher.countDocuments({ companyId, voucherNumber: { $regex: /^EXP-2026-/ } }),
+        FixedAsset.countDocuments({ companyId, assetCode: { $regex: /^FA-/ } }),
+        JournalEntry.countDocuments({ companyId, journalNumber: { $regex: /^JRN-2026-/ } }),
+      ]);
+
+    const recordCount = customerCount + supplierCount + itemCount + invoiceCount + billCount +
+      expenseCount + assetCount + journalCount;
+    res.json({ success: true, data: { isPresent: recordCount > 0, recordCount } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/auth/demo-data/add', requireAuth, async (req: AuthenticatedRequest, res, next) => {
+  try {
+    if (req.user?.role !== 'ACCOUNTING_ADMIN') {
+      throw new ForbiddenError('Only accounting administrators can add demo data');
+    }
+
+    await seedBaseErpData();
+    res.json({ success: true, message: 'Demo data added successfully' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/auth/demo-data/remove', requireAuth, async (req: AuthenticatedRequest, res, next) => {
+  try {
+    if (req.user?.role !== 'ACCOUNTING_ADMIN') {
+      throw new ForbiddenError('Only accounting administrators can remove demo data');
+    }
+
+    const companyId = req.user.companyId;
+    const demoInvoices = await SalesInvoice.find({
+      companyId,
+      invoiceNumber: { $regex: /^INV-2026-/ },
+    }).select('_id').lean();
+    const demoBills = await PurchaseBill.find({
+      companyId,
+      billNumber: { $regex: /^BILL-2026-/ },
+    }).select('_id').lean();
+    const invoiceIds = demoInvoices.map((item) => item._id);
+    const billIds = demoBills.map((item) => item._id);
+
+    await Promise.all([
+      invoiceIds.length
+        ? CustomerReceipt.deleteMany({ companyId, invoiceId: { $in: invoiceIds } })
+        : Promise.resolve(),
+      billIds.length
+        ? SupplierPayment.deleteMany({ companyId, billId: { $in: billIds } })
+        : Promise.resolve(),
+      SalesInvoice.deleteMany({ companyId, invoiceNumber: { $regex: /^INV-2026-/ } }),
+      PurchaseBill.deleteMany({ companyId, billNumber: { $regex: /^BILL-2026-/ } }),
+      ExpenseVoucher.deleteMany({ companyId, voucherNumber: { $regex: /^EXP-2026-/ } }),
+      FixedAsset.deleteMany({ companyId, assetCode: { $regex: /^FA-/ } }),
+      JournalEntry.deleteMany({ companyId, journalNumber: { $regex: /^JRN-2026-/ } }),
+      Customer.deleteMany({
+        companyId,
+        code: { $in: [
+          'CUST-001', 'CUST-002', 'CUST-003', 'CUST-004', 'CUST-005', 'CUST-006', 'CUST-007',
+        ] },
+      }),
+      Supplier.deleteMany({
+        companyId,
+        code: { $in: [
+          'SUP-001', 'SUP-002', 'SUP-003', 'SUP-004', 'SUP-005', 'SUP-006', 'SUP-007',
+        ] },
+      }),
+      InventoryItem.deleteMany({ companyId, sku: { $regex: /^SKU-/ } }),
+      User.deleteMany({
+        companyId,
+        _id: { $ne: req.user.id },
+        email: { $in: [
+          'admin@erp.local',
+          'accountant@erp.local',
+          'creator@erp.local',
+          'approver@erp.local',
+          'auditor@erp.local',
+        ] },
+      }),
+    ]);
+
+    res.json({ success: true, message: 'Demo data removed successfully' });
   } catch (err) {
     next(err);
   }
