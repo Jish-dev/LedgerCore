@@ -3,6 +3,8 @@ import { Palette, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { CHART_PALETTES, DEFAULT_CHART_PREFS, useTheme } from '../context/ThemeContext';
 import { ChartPreferences } from '../types';
 import { ArcGaugeChart, ChartInsightBar, SmoothWaveChart, VerticalBarChart } from './Charts';
+import { useAuth } from '../context/AuthContext';
+import { api, extractErrorMessage } from '../services/api';
 
 const SAMPLE_BARS = [
   { label: 'Mon', value: 42000 },
@@ -220,7 +222,25 @@ export const ChartCustomizerControls: React.FC = () => {
  * Compact header button + slide-down popover panel for instant chart customization on any page.
  */
 export const ChartCustomizerButton: React.FC = () => {
+  const { prefs } = useTheme();
+  const { setUserProfile } = useAuth();
   const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+
+  const saveChartStyle = async () => {
+    setSaving(true);
+    setSaveMessage('');
+    try {
+      const res = await api.put('/auth/profile', { preferences: prefs });
+      setUserProfile(res.data.data);
+      setSaveMessage('Saved');
+    } catch (err) {
+      setSaveMessage(extractErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="relative">
@@ -260,6 +280,19 @@ export const ChartCustomizerButton: React.FC = () => {
               </button>
             </div>
             <ChartCustomizerControls />
+            <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+              <span className={`text-xs ${saveMessage === 'Saved' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                {saveMessage}
+              </span>
+              <button
+                type="button"
+                onClick={saveChartStyle}
+                disabled={saving}
+                className="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                {saving ? 'Saving...' : 'Save All Charts'}
+              </button>
+            </div>
           </div>
         </>
       )}
