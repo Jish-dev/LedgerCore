@@ -33,7 +33,6 @@ import { tr } from '../utils/i18n';
 import { HowToUseModal } from './HowToUseModal';
 import { QuickTour } from './QuickTour';
 import { APP_NOTIFICATIONS } from '../data/notifications';
-import { ChartCustomizerButton } from './ChartCustomizer';
 
 export const ACCOUNTING_LINKS = [
   { to: '/accounting/overview', label: 'Accounting Overview', icon: LayoutDashboard },
@@ -444,9 +443,6 @@ export const Layout: React.FC = () => {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <div className="hidden md:block">
-              <ChartCustomizerButton />
-            </div>
             <div className="relative hidden sm:block" data-tour="notifications">
               <button
                 type="button"
