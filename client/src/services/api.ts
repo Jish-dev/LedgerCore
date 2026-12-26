@@ -4,6 +4,7 @@ const apiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim().repl
 
 export const api = axios.create({
   baseURL: apiUrl ? `${apiUrl}/api` : '/api',
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },

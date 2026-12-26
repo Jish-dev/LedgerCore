@@ -85,29 +85,31 @@ export async function getAccountingOverview(
 
   const bookId = book._id as Types.ObjectId;
   const asOf = filters?.toDate || new Date();
-  const bs = await getBalanceSheetReport({
-    companyId,
-    asOfDate: asOf,
-    branchId: filters?.branchId,
-  });
-  const pnl = await getProfitAndLossReport({
-    companyId,
-    fromDate: filters?.fromDate || book.fyStartDate,
-    toDate: asOf,
-    branchId: filters?.branchId,
-  });
-  const tb = await getTrialBalanceReport({
-    companyId,
-    fromDate: filters?.fromDate,
-    toDate: asOf,
-    branchId: filters?.branchId,
-  });
-
-  const accounts = await Account.find({ bookId, isPosting: true }).lean();
-  const mapById = await aggregateAccountMovements(bookId, {
-    toDate: asOf,
-    branchId: filters?.branchId,
-  });
+  const [bs, pnl, tb, accounts, mapById, periods] = await Promise.all([
+    getBalanceSheetReport({
+      companyId,
+      asOfDate: asOf,
+      branchId: filters?.branchId,
+    }),
+    getProfitAndLossReport({
+      companyId,
+      fromDate: filters?.fromDate || book.fyStartDate,
+      toDate: asOf,
+      branchId: filters?.branchId,
+    }),
+    getTrialBalanceReport({
+      companyId,
+      fromDate: filters?.fromDate,
+      toDate: asOf,
+      branchId: filters?.branchId,
+    }),
+    Account.find({ bookId, isPosting: true }).lean(),
+    aggregateAccountMovements(bookId, {
+      toDate: asOf,
+      branchId: filters?.branchId,
+    }),
+    AccountingPeriod.find({ bookId }).sort({ startDate: 1 }).lean(),
+  ]);
 
   const getBalForAccountId = (id?: Types.ObjectId) => {
     if (!id) return 0;
@@ -130,7 +132,6 @@ export async function getAccountingOverview(
   const accountsReceivableMinor = getBalForAccountId(book.defaultMappings?.accountsReceivableAccountId);
   const accountsPayableMinor = getBalForAccountId(book.defaultMappings?.accountsPayableAccountId);
 
-  const periods = await AccountingPeriod.find({ bookId }).sort({ startDate: 1 }).lean();
   const now = new Date();
   const currentPeriod =
     periods.find((p) => p.status === 'OPEN' && p.startDate <= now && p.endDate >= now) ||
